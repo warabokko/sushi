@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>スシローお持ち帰り注文ヒアリングシート</title>
+    <style>
+        :root {
+            --primary-color: #e60012;
+            --secondary-color: #222;
+            --bg-color: #f9f9f9;
+            --card-bg: #ffffff;
+            --border-color: #e0e0e0;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--secondary-color);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 20px 15px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.6rem;
+        }
+
+        header p {
+            margin: 5px 0 0 0;
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 0 15px;
+        }
+
+        .info-box {
+            background-color: #fff3f3;
+            border-left: 5px solid var(--primary-color);
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+        }
+
+        .info-box h3 {
+            margin: 0 0 8px 0;
+            color: var(--primary-color);
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid var(--border-color);
+            margin-bottom: 20px;
+            background: white;
+            border-radius: 8px 8px 0 0;
+            overflow: hidden;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            background: #eee;
+            border: none;
+            font-size: 1.05rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background: white;
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--primary-color);
+            margin-bottom: -2px;
+        }
+
+        .menu-section {
+            display: none;
+        }
+
+        .menu-section.active {
+            display: block;
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 12px;
+            font-size: 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            margin-bottom: 20px;
+            box-sizing: border-box;
+        }
+
+        .search-bar:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 15px;
+        }
+
+        .menu-item {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            position: relative;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .menu-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+
+        .menu-item.sold-out {
+            opacity: 0.6;
+            background-color: #f2f2f2;
+        }
+
+        .sold-out-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #777;
+            color: white;
+            padding: 2px 6px;
+            font-size: 0.75rem;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .item-name {
+            font-weight: bold;
+            font-size: 1.05rem;
+            margin-bottom: 8px;
+        }
+
+        .item-price {
+            color: var(--primary-color);
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+        }
+
+        .order-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-top: 1px solid #f0f0f0;
+            padding-top: 12px;
+            margin-top: auto;
+        }
+
+        .counter {
+            display: flex;
+            align-items: center;
+            background: #f0f0f0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .counter button {
+            background: #e0e0e0;
+            border: none;
+            width: 32px;
+            height: 32px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .counter button:hover {
+            background: #d0d0d0;
+        }
+
+        .counter span {
+            width: 36px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .summary-panel {
+            background: var(--secondary-color);
+            color: white;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 15px;
+            box-shadow: 0 -3px 10px rgba(0,0,0,0.1);
+            z-index: 100;
+        }
+
+        .summary-content {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .summary-text {
+            font-size: 1.1rem;
+        }
+
+        .summary-text span {
+            color: #ffdf00;
+            font-weight: bold;
+            font-size: 1.3rem;
+            margin-left: 5px;
+        }
+
+        .view-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .view-btn:hover {
+            background: #ff1a2b;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 200;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-header {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .result-list {
+            margin-bottom: 20px;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+
+        .copy-btn {
+            width: 100%;
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .copy-btn:hover {
+            background: #218838;
+        }
+
+        @media (max-width: 600px) {
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+            .summary-content {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+            .view-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🍣 木曜デリバリー用 家族ヒアリングシート</h1>
+        <p>対象店舗: スシロー 仙台松森店</p>
+    </header>
+
+    <div class="container">
+        <div class="info-box">
+            <h3>💡 使い方</h3>
+            <p>スマホやPCでこのページを開き、各自が食べたいネタの数量を「＋」ボタンで増やしてください。最後に画面下部の「集計結果を確認」を押すと、コピー用のテキストが生成されます。LINEや家族のメモにそのまま貼り付けて注文担当者に渡せます！</p>
+        </div>
+
+        <input type="text" class="search-bar" id="search" placeholder="ネタ名で検索（例: サーモン、まぐろ）...">
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('nigiri')">にぎり</button>
+            <button class="tab-btn" onclick="switchTab('gunkan')">軍艦・巻物</button>
+        </div>
+
+        <!-- にぎりセクション -->
+        <div id="nigiri" class="menu-section active">
+            <div class="menu-grid" id="nigiri-grid"></div>
+        </div>
+
+        <!-- 軍艦・巻物セクション -->
+        <div id="gunkan" class="menu-section">
+            <div class="menu-grid" id="gunkan-grid"></div>
+        </div>
+    </div>
+
+    <div style="height: 100px;"></div> <!-- フッターの余白 -->
+
+    <div class="summary-panel">
+        <div class="summary-content">
+            <div class="summary-text">
+                選択中の商品: <span id="total-count">0</span> 皿 / 合計: <span id="total-amount">0円</span>
+            </div>
+            <button class="view-btn" onclick="openModal()">集計結果を確認</button>
+        </div>
+    </div>
+
+    <!-- モーダルウィンドウ -->
+    <div class="modal" id="result-modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal()">&times;</button>
+            <div class="modal-header">📋 集計結果（注文リスト）</div>
+            <div class="result-list" id="modal-list">
+                <!-- ここに結果が入る -->
+            </div>
+            <button class="copy-btn" onclick="copyToClipboard()">テキストをコピーする</button>
+        </div>
+    </div>
+
+    <script>
+        // データ埋め込み
+        const menuData = [{"name": "厳選まぐろ赤身煮切り醤油漬け", "price": "180円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "天然インド鮪6貫盛り", "price": "1120円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "マーラー風サーモン揚げネギ添え", "price": "180円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "マーラー風びん長揚げネギ添え", "price": "180円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "マーラー風まぐろ揚げネギ添え", "price": "180円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "厳選まぐろ赤身食べ比べ", "price": "140円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "特ネタ大とろ", "price": "360円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "特ネタ大とろ焦がし醤油", "price": "360円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "びん長まぐろ", "price": "180円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "サーモン", "price": "120円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "オニオンサーモン", "price": "140円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "サーモンアボカド", "price": "180円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "厳選まぐろ赤身", "price": "120円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "サーモンチーズマヨ炙り", "price": "200円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "サーモン バジルマヨチーズ炙り", "price": "200円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "焼とろサーモン", "price": "180円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "おろし焼とろサーモン", "price": "180円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "北海道産鮭の天ぷらにぎり", "price": "140円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "まぐろ+たまご", "price": "120円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "えび+サーモン", "price": "120円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "サーモン+いか", "price": "120円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "サーモン+たまご", "price": "120円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "一本釣りかつお", "price": "120円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "青森産生サーモン", "price": "110円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "青森産漬け生サーモン", "price": "110円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "青森産炙り生サーモン", "price": "110円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "活〆桜鯛", "price": "180円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "活〆桜鯛食べ比べ", "price": "200円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "漬け活〆桜鯛桜つぼ漬けのせ", "price": "260円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "活〆はまち", "price": "160円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "天然真あじ", "price": "180円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "えんがわ", "price": "140円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "〆さば", "price": "120円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "〆さば(ごま・ネギ)", "price": "120円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "北海道産 さめがれい食べ比べ", "price": "260円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "活〆ひらまさ", "price": "200円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "北海道産 にしん", "price": "180円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "天然いわし", "price": "180円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "天然いわし(ネギ・生姜)", "price": "180円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "太刀魚焦がし醤油", "price": "140円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "こはだ", "price": "120円(税込)", "cat": "にぎり", "sold_out": true}, {"name": "えび", "price": "120円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "マーラー風赤えび揚げネギ添え", "price": "180円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "大赤貝", "price": "200円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "天然アイスランド貝", "price": "140円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "甘えび", "price": "120円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "生えび", "price": "140円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "えびアボカド", "price": "140円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "えびチーズマヨ炙り", "price": "140円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "えび バジルマヨチーズ炙り", "price": "140円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "あわび食べ比べ", "price": "360円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "国産ほたて貝柱", "price": "360円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "かに身の天ぷらにぎり", "price": "280円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "大つぶ貝", "price": "200円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "大えび", "price": "180円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "炙り赤えび塩レモン", "price": "140円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "えび天にぎり", "price": "140円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "えび+生えび", "price": "120円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "えび+いか", "price": "120円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "えび+たまご", "price": "120円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "黒みる貝", "price": "120円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "店内殻剥き赤えび", "price": "110円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "いか", "price": "120円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "水たこ", "price": "120円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "たこ", "price": "180円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "うなぎの蒲焼き", "price": "180円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "煮あなご", "price": "140円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "コウイカ", "price": "140円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "上穴子", "price": "180円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "グリルチキンチーズマヨ炙り", "price": "200円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "かに身 of 天ぷらにぎり", "price": "280円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "ジャンボかにカマ天にぎり", "price": "140円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "たまご", "price": "120円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "牛塩カルビ", "price": "140円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "こだわりハンバーグにぎり", "price": "140円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "生ハム", "price": "120円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "グリルチキン", "price": "140円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "黒門伊勢屋のわさびなす", "price": "120円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "和牛さしとろポン酢ジュレ", "price": "260円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "数の子", "price": "180円(税込)", "cat": "にぎり", "sold_out": false}, {"name": "ねぎまぐろ軍艦", "price": "120円(税込)", "cat": "軍艦・巻物", "sold_out": false}, {"name": "サーモンハラス軍艦", "price": "120円(税込)", "cat": "軍艦・巻物", "sold_out": false}, {"name": "まぐろユッケ軍艦卵黄醤油がけ", "price": "120円(税込)", "cat": "軍艦・巻物", "sold_out": false}, {"name": "まぐろ山かけ軍艦", "price": "120円(税込)", "cat": "軍艦・巻物", "sold_out": false}, {"name": "まぐたく軍艦", "price": "120円(税込)", "cat": "軍艦・巻物", "sold_out": false}, {"name": "甘えび軍艦", "price": "120円(税込)", "cat": "軍艦・巻物", "sold_out": false}, {"name": "かにみそ軍艦", "price": "120円(税込)", "cat": "軍艦・巻物", "sold_out": false}, {"name": "いかオクラめかぶ軍艦", "price": "120円(税込)", "cat": "軍艦・巻物", "sold_out": false}, {"name": "いくら軍艦", "price": "260円(税込)", "cat": "軍艦・巻物", "sold_out": false}, {"name": "たらマヨ軍艦", "price": "120円(税込)", "cat": "軍艦・巻物", "sold_out": false}, {"name": "数の子松前漬け軍艦", "price": "120円(税込)", "cat": "軍艦・巻物", "sold_out": false}, {"name": "数の子バラコ軍艦", "price": "120円(税込)", "cat": "軍艦・巻物", "sold_out": false}, {"name": "コーン軍艦", "price": "120円(税込)", "cat": "軍艦・巻物", "sold_out": false}, {"name": "ツナサラダ軍艦", "price": "120円(税込)", "cat": "軍艦・巻物", "sold_out": false}, {"name": "シーサラダ軍艦", "price": "120円(税込)", "cat": "軍艦・巻物", "sold_out": false}, {"name": "かに風サラダ軍艦", "price": "120円(税込)", "cat": "軍艦・巻物", "sold_out": false}, {"name": "たまごサラダ軍艦", "price": "120円(税込)", "cat": "軍艦・巻物", "sold_out": false}, {"name": "ミートボールマヨ軍艦", "price": "120円(税込)", "cat": "軍艦・巻物", "sold_out": false}, {"name": "ミートボール軍艦", "price": "120円(税込)", "cat": "軍艦・巻物", "sold_out": false}, {"name": "小粒納豆軍艦", "price": "120円(税込)", "cat": "軍艦・巻物", "sold_out": false}, {"name": "厳選まぐろ赤身ととろたく手巻", "price": "360円(税込)", "cat": "軍艦・巻物", "sold_out": false}, {"name": "とろ鉄火高菜巻", "price": "680円(税込)", "cat": "軍艦・巻物", "sold_out": false}, {"name": "海老フライアボカドロール", "price": "140円(税込)", "cat": "軍艦・巻物", "sold_out": false}, {"name": "鉄火巻", "price": "180円(税込)", "cat": "軍艦・巻物", "sold_out": false}, {"name": "まぐたく巻", "price": "180円(税込)", "cat": "軍艦・巻物", "sold_out": false}, {"name": "きゅうり巻", "price": "120円(税込)", "cat": "軍艦・巻物", "sold_out": false}, {"name": "穴きゅう巻", "price": "120円(税込)", "cat": "軍艦・巻物", "sold_out": false}, {"name": "小粒納豆巻(ネギ抜き)", "price": "120円(税込)", "cat": "軍艦・巻物", "sold_out": false}];
+
+        const cart = {};
+
+        function initMenu() {
+            const nigiriGrid = document.getElementById('nigiri-grid');
+            const gunkanGrid = document.getElementById('gunkan-grid');
+
+            menuData.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = `menu-item ${item.sold_out ? 'sold-out' : ''}`;
+                card.setAttribute('data-name', item.name);
+
+                card.innerHTML = `
+                    ${item.sold_out ? '<div class="sold-out-badge">品切れ</div>' : ''}
+                    <div class="item-name">${item.name}</div>
+                    <div class="item-price">${item.price}</div>
+                    <div class="order-controls">
+                        <span>数量:</span>
+                        <div class="counter">
+                            <button onclick="updateQty(${index}, -1)" ${item.sold_out ? 'disabled' : ''}>-</button>
+                            <span id="qty-${index}">0</span>
+                            <button onclick="updateQty(${index}, 1)" ${item.sold_out ? 'disabled' : ''}>+</button>
+                        </div>
+                    </div>
+                `;
+
+                if (item.cat === 'にぎり') {
+                    nigiriGrid.appendChild(card);
+                } else {
+                    gunkanGrid.appendChild(card);
+                }
+            });
+        }
+
+        function updateQty(index, change) {
+            const item = menuData[index];
+            const currentQty = cart[index] || 0;
+            let newQty = currentQty + change;
+            if (newQty < 0) newQty = 0;
+            if (newQty > 20) newQty = 20; // コピペの上限に合わせる
+
+            if (newQty === 0) {
+                delete cart[index];
+            } else {
+                cart[index] = newQty;
+            }
+
+            document.getElementById(`qty-${index}`).innerText = newQty;
+            updateSummary();
+        }
+
+        function updateSummary() {
+            let totalCount = 0;
+            let totalAmount = 0;
+
+            for (const index in cart) {
+                const qty = cart[index];
+                const item = menuData[index];
+                const priceNum = parseInt(item.price.replace(/[^0-69-9]/g, '')); // 日本語や「円」を除去
+                // 待って、正規表現で数字だけ抜く
+                const match = item.price.match(/\d+/);
+                const price = match ? parseInt(match[0]) : 0;
+                
+                totalCount += qty;
+                totalAmount += price * qty;
+            }
+
+            document.getElementById('total-count').innerText = totalCount;
+            document.getElementById('total-amount').innerText = totalAmount.toLocaleString() + '円';
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.menu-section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        // 検索機能
+        document.getElementById('search').addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            document.querySelectorAll('.menu-item').forEach(card => {
+                const name = card.getAttribute('data-name').toLowerCase();
+                if (name.includes(query)) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+
+        function openModal() {
+            const listContainer = document.getElementById('modal-list');
+            listContainer.innerHTML = '';
+
+            let hasItems = false;
+            let textOutput = "【スシロー注文リスト】\n";
+
+            for (const index in cart) {
+                hasItems = true;
+                const qty = cart[index];
+                const item = menuData[index];
+                
+                const row = document.createElement('div');
+                row.className = 'result-item';
+                row.innerHTML = `<span>${item.name}</span><strong>${qty}皿</strong>`;
+                listContainer.appendChild(row);
+
+                textOutput += `・${item.name} × ${qty}\n`;
+            }
+
+            if (!hasItems) {
+                listContainer.innerHTML = '<p style="text-align:center;color:#777;">商品が選択されていません</p>';
+            }
+
+            window.currentTextOutput = textOutput;
+            document.getElementById('result-modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('result-modal').classList.remove('active');
+        }
+
+        function copyToClipboard() {
+            if (!window.currentTextOutput || Object.keys(cart).length === 0) {
+                alert('商品を選択してください');
+                return;
+            }
+            navigator.clipboard.writeText(window.currentTextOutput).then(() => {
+                alert('注文リストをクリップボードにコピーしました！LINE等に貼り付けてください。');
+            }).catch(err => {
+                alert('コピーに失敗しました。画面をスクショするか直接メモしてください。');
+            });
+        }
+
+        window.onload = initMenu;
+    </script>
+</body>
+</html>
